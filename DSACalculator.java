@@ -1,4 +1,4 @@
-//DSA_3-4042023015-Ilia Salmani
+//DSA_Ilia Salmani_4042023015
 package dsa.calculator;
 import java.util.Scanner;
 import java.util.Stack;
@@ -37,7 +37,7 @@ public class DSACalculator{
         StringBuilder postfix = new StringBuilder();
         Stack<Character> stack = new Stack<>();
         int i = 0, n = s.length();
-        boolean expectOperand = true;   
+        boolean expectOperand = true;
         while (i < n) {
             char c = s.charAt(i);
             if (Character.isDigit(c)) {
@@ -103,6 +103,26 @@ public class DSACalculator{
         }
         return postfix.toString().trim();
     }
+    static String postfixToPrefix(String postfix) {
+        String trimmed = postfix.trim();
+        if (trimmed.isEmpty())
+            throw new IllegalArgumentException("postorder is empty.");
+        Stack<String> stack = new Stack<>();
+        for (String tok : trimmed.split("\\s+")) {
+            if (tok.length() == 1 && isOperator(tok.charAt(0))) {
+                if (stack.size() < 2)
+                    throw new IllegalArgumentException("invalid postorder");
+                String b = stack.pop();
+                String a = stack.pop();
+                stack.push(tok + " " + a + " " + b);
+            } else {
+                stack.push(tok);
+            }
+        }
+        if (stack.size() != 1)
+            throw new IllegalArgumentException("Invalid postfix expression: extra operand");
+        return stack.pop();
+    }
     static long evaluatePostfix(String postfix) {
         String trimmed = postfix.trim();
         if (trimmed.isEmpty())
@@ -115,8 +135,8 @@ public class DSACalculator{
                 if (stack.size() < 2)
                     throw new IllegalArgumentException(
                             "invalid postorder");
-                long b = stack.pop();   
-                long a = stack.pop();   
+                long b = stack.pop();
+                long a = stack.pop();
                 long r;
                 switch (c) {
                     case '+': r = a + b; break;
@@ -147,6 +167,49 @@ public class DSACalculator{
                     "Invalid postfix expression: extra operand");
         return stack.pop();
     }
+    static long evaluatePrefix(String prefix) {
+        String trimmed = prefix.trim();
+        if (trimmed.isEmpty())
+            throw new IllegalArgumentException("preorder is empty.");
+        Stack<Long> stack = new Stack<>();
+        String[] tokens = trimmed.split("\\s+");
+        for (int i = tokens.length - 1; i >= 0; i--) {
+            String tok = tokens[i];
+            char c = tok.charAt(0);
+            if (tok.length() == 1 && isOperator(c)) {
+                if (stack.size() < 2)
+                    throw new IllegalArgumentException("invalid preorder");
+                long a = stack.pop();
+                long b = stack.pop();
+                long r;
+                switch (c) {
+                    case '+': r = a + b; break;
+                    case '-': r = a - b; break;
+                    case '*': r = a * b; break;
+                    case '/':
+                        if (b == 0)
+                            throw new ArithmeticException("Division by zero");
+                        r = a / b;
+                        break;
+                    case '^':
+                        r = power(a, b);
+                        break;
+                    default:
+                        throw new IllegalArgumentException("Unknown operator: " + c);
+                }
+                stack.push(r);
+            } else {
+                try {
+                    stack.push(Long.parseLong(tok));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("Invalid token: " + tok);
+                }
+            }
+        }
+        if (stack.size() != 1)
+            throw new IllegalArgumentException("Invalid prefix expression: extra operand");
+        return stack.pop();
+    }
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         System.out.println("Enter an infix expression (example: (2+3)*4^2):");
@@ -154,9 +217,13 @@ public class DSACalculator{
         System.out.println("Infix   : " + infix);
         try {
             String postfix = infixToPostfix(infix);
+            String prefix = postfixToPrefix(postfix);
             System.out.println("Postfix : " + postfix);
-            long result = evaluatePostfix(postfix);
-            System.out.println("Result  : " + result);
+            System.out.println("Prefix  : " + prefix);
+            long postResult = evaluatePostfix(postfix);
+            long preResult = evaluatePrefix(prefix);
+            System.out.println("PostResult : " + postResult);
+            System.out.println("PreResult  : " + preResult);
         } catch (ArithmeticException e) {
             System.out.println("Arithmetic error: " + e.getMessage());
         } catch (IllegalArgumentException e) {
